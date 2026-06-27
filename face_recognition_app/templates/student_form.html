@@ -1,0 +1,153 @@
+{% load static %}
+<!DOCTYPE html>
+<html>
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ title }} - Attendance System</title>
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+    <style>
+        .avatar-upload {
+            position: relative;
+            max-width: 205px;
+            margin: 20px auto;
+        }
+
+        .avatar-edit {
+            position: absolute;
+            right: 20px;
+            z-index: 1;
+            bottom: 20px;
+        }
+
+        .avatar-edit label {
+            display: inline-block;
+            width: 40px;
+            height: 40px;
+            margin-bottom: 0;
+            border-radius: 100%;
+            background: #6c5ce7;
+            border: 2px solid #ffffff;
+            box-shadow: 0px 2px 4px 0px rgba(0, 0, 0, 0.25);
+            cursor: pointer;
+            font-weight: normal;
+            transition: all .2s ease-in-out;
+            text-align: center;
+            line-height: 38px;
+            color: white;
+            font-size: 24px;
+        }
+
+        .avatar-edit label:hover {
+            background: #5649c0;
+            transform: scale(1.05);
+        }
+
+        .avatar-preview {
+            width: 192px;
+            height: 192px;
+            position: relative;
+            border-radius: 100%;
+            border: 6px solid #F8F8F8;
+            box-shadow: 0px 2px 4px 0px rgba(0, 0, 0, 0.1);
+            background-color: rgba(255, 255, 255, 0.1);
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto;
+        }
+
+        .avatar-preview img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .avatar-preview span {
+            color: rgba(255, 255, 255, 0.5);
+            font-size: 3rem;
+        }
+
+        /* Hide default file input but keep it functional */
+        .custom-file-input {
+            margin-top: 10px;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <h1>{{ title }}</h1>
+
+        {% if messages %}
+        {% for message in messages %}
+        <div class="message {{ message.tags }}">
+            {{ message }}
+        </div>
+        {% endfor %}
+        {% endif %}
+
+        <form method="post" enctype="multipart/form-data">
+            {% csrf_token %}
+
+            <div class="avatar-upload">
+                <div class="avatar-edit">
+                    <label for="id_face_image">+</label>
+                </div>
+                <div class="avatar-preview">
+                    {% if form.instance.pk and form.instance.face_image %}
+                    <img id="imagePreview" src="{{ form.instance.face_image.url }}" alt="Preview">
+                    {% else %}
+                    <img id="imagePreview" src="" alt="Preview" style="display: none;">
+                    <span id="placeholderIcon">👤</span>
+                    {% endif %}
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="id_student_id">Student ID</label>
+                {{ form.student_id }}
+                {% if form.student_id.errors %}
+                <small style="color: #ff6b6b;">{{ form.student_id.errors.0 }}</small>
+                {% endif %}
+            </div>
+
+            <div class="form-group">
+                <label for="id_name">Full Name</label>
+                {{ form.name }}
+                {% if form.name.errors %}
+                <small style="color: #ff6b6b;">{{ form.name.errors.0 }}</small>
+                {% endif %}
+            </div>
+
+            <!-- Hidden Input Triggered by Label -->
+            <div style="display:none;">
+                {{ form.face_image }}
+            </div>
+
+            <div style="margin-top: 2rem;">
+                <button type="submit">Save Student</button>
+                <a href="{% url 'student_list' %}"
+                    style="display: block; margin-top: 15px; color: rgba(255,255,255,0.7); text-decoration: none;">Cancel</a>
+            </div>
+        </form>
+    </div>
+
+    <script>
+        document.getElementById('id_face_image').onchange = function (evt) {
+            const [file] = this.files;
+            if (file) {
+                const preview = document.getElementById('imagePreview');
+                const placeholder = document.getElementById('placeholderIcon');
+
+                preview.src = URL.createObjectURL(file);
+                preview.style.display = 'block';
+                if (placeholder) placeholder.style.display = 'none';
+            }
+        };
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,41 @@
+# Byte-compiled / optimized / DLL files
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Virtual environments
+.venv/
+venv/
+env/
+ENV/
+
+# Database
+db.sqlite3
+
+# Django logs
+*.log
+debug.log
+
+# Media / Uploads (Ignore uploads but keep directories)
+media/temp/*
+media/student_faces/*
+media/known_faces/*
+
+# Prevent ignoring .gitkeep files in media directories
+!media/temp/.gitkeep
+!media/student_faces/.gitkeep
+!media/known_faces/.gitkeep
+
+# OS generated files
+Thumbs.db
+desktop.ini
+.DS_Store
+
+# IDE settings
+.vscode/
+.idea/
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?

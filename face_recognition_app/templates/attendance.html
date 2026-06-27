@@ -1,0 +1,150 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mark Attendance</title>
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+
+<body>
+    <div class="container">
+        <h1>Mark <span>Attendance</span></h1>
+
+        <div class="student-card">
+            <img src="{{ student.face_image.url }}" alt="Student" class="student-avatar">
+            <div class="student-details" style="text-align: left;">
+                <h3>{{ student.name }}</h3>
+                <p>{{ student.student_id }}</p>
+            </div>
+        </div>
+
+        {% if messages %}
+        <div class="message-container">
+            {% for message in messages %}
+            <div class="message {{ message.tags }}">
+                {{ message }}
+            </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+
+        <form method="post" action="{% url 'attendance' %}" enctype="multipart/form-data" id="attendanceForm">
+            {% csrf_token %}
+
+            <div style="display:none;">
+                {{ form.student_id }}
+            </div>
+            <input type="file" name="selfie" id="id_selfie" style="display: none;" accept="image/*">
+            <input type="hidden" name="latitude" id="id_latitude">
+            <input type="hidden" name="longitude" id="id_longitude">
+
+            <div class="camera-container">
+                <video id="video" autoplay playsinline></video>
+                <canvas id="canvas" style="display:none;"></canvas>
+                <img id="photo" alt="Captured Photo" style="display:none;">
+                <div class="scanner-overlay" id="scannerOverlay"></div>
+            </div>
+
+            <div class="controls">
+                <button type="button" id="startBtn" class="btn-action">Start Camera</button>
+                <button type="button" id="captureBtn" class="btn-action" style="display:none;">Capture Photo</button>
+                <button type="button" id="retakeBtn" class="btn-action" style="display:none;">Retake</button>
+            </div>
+
+            <button type="submit" id="submitBtn" disabled>
+                Verify & Submit
+            </button>
+        </form>
+
+        <a href="{% url 'index' %}" class="btn-back">
+            ← Back to Home
+        </a>
+    </div>
+
+    <script>
+        // Geo-Fencing Logic
+        window.onload = function () {
+            if (navigator.geolocation) {
+                navigator.geolocation.getCurrentPosition(function (position) {
+                    document.getElementById('id_latitude').value = position.coords.latitude;
+                    document.getElementById('id_longitude').value = position.coords.longitude;
+                    console.log("Location captured: " + position.coords.latitude + ", " + position.coords.longitude);
+                }, function (error) {
+                    console.error("Error getting location: " + error.message);
+                    // Handle error (e.g., alert("Location permission required for attendance"))
+                });
+            } else {
+                console.error("Geolocation is not supported by this browser.");
+            }
+
+            // Auto-start camera
+            startBtn.click();
+        };
+
+        const video = document.getElementById('video');
+        const canvas = document.getElementById('canvas');
+        const photo = document.getElementById('photo');
+        const startBtn = document.getElementById('startBtn');
+        const captureBtn = document.getElementById('captureBtn');
+        const retakeBtn = document.getElementById('retakeBtn');
+        const submitBtn = document.getElementById('submitBtn');
+        const fileInput = document.getElementById('id_selfie');
+        const scannerOverlay = document.getElementById('scannerOverlay');
+        let stream = null;
+
+        startBtn.addEventListener('click', async () => {
+            try {
+                stream = await navigator.mediaDevices.getUserMedia({ video: true, audio: false });
+                video.srcObject = stream;
+                video.style.display = 'block';
+                photo.style.display = 'none';
+                scannerOverlay.style.display = 'block';
+                startBtn.style.display = 'none';
+                captureBtn.style.display = 'inline-block';
+            } catch (err) {
+                console.error("Error accessing camera: ", err);
+                alert("Could not access camera. Please allow camera permissions.");
+            }
+        });
+
+        captureBtn.addEventListener('click', () => {
+            const context = canvas.getContext('2d');
+            canvas.width = video.videoWidth;
+            canvas.height = video.videoHeight;
+            context.drawImage(video, 0, 0, canvas.width, canvas.height);
+
+            const data = canvas.toDataURL('image/jpeg');
+            photo.src = data;
+            photo.style.display = 'block';
+            video.style.display = 'none';
+            scannerOverlay.style.display = 'none'; // Hide scanner on capture
+
+            // Convert to file
+            canvas.toBlob((blob) => {
+                const file = new File([blob], "capture.jpg", { type: "image/jpeg" });
+                const container = new DataTransfer();
+                container.items.add(file);
+                fileInput.files = container.files;
+                submitBtn.disabled = false;
+            }, 'image/jpeg');
+
+            captureBtn.style.display = 'none';
+            retakeBtn.style.display = 'inline-block';
+        });
+
+        retakeBtn.addEventListener('click', () => {
+            photo.style.display = 'none';
+            video.style.display = 'block';
+            scannerOverlay.style.display = 'block';
+            captureBtn.style.display = 'inline-block';
+            retakeBtn.style.display = 'none';
+            submitBtn.disabled = true;
+            fileInput.value = '';
+        });
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,14 @@
+asgiref==3.8.1
+click==8.1.8
+cmake
+colorama==0.4.6
+Django
+face-recognition
+face_recognition_models
+numpy
+opencv-python
+Pillow
+pip
+setuptools
+sqlparse
+tzdata

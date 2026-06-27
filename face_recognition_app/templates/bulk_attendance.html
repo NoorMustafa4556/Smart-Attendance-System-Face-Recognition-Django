@@ -1,0 +1,81 @@
+{% load static %}
+<!DOCTYPE html>
+<html>
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bulk Attendance</title>
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+    <style>
+        .container {
+            max-width: 600px;
+            margin-top: 50px;
+        }
+
+        .upload-area {
+            border: 2px dashed rgba(255, 255, 255, 0.3);
+            padding: 40px;
+            text-align: center;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .upload-area:hover {
+            border-color: #6c5ce7;
+            background: rgba(108, 92, 231, 0.1);
+        }
+
+        .file-icon {
+            font-size: 3rem;
+            margin-bottom: 15px;
+            color: #ccc;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <h1>Bulk <span>Attendance</span></h1>
+        <p style="color:rgba(255,255,255,0.7); margin-bottom: 30px;">
+            Upload a group photo to mark attendance for multiple students at once.
+        </p>
+
+        <form method="post" enctype="multipart/form-data">
+            {% csrf_token %}
+
+            <label for="group_photo">
+                <div class="upload-area">
+                    <div class="file-icon">📁</div>
+                    <h3>Click to Upload Group Photo</h3>
+                    <p>Supports JPG, PNG</p>
+                </div>
+            </label>
+            <input type="file" name="group_photo" id="group_photo" accept="image/*" style="display:none;" required
+                onchange="updateFileName(this)">
+
+            <p id="file-name" style="text-align:center; color:#4ecdc4; margin-bottom:20px;"></p>
+
+            <button type="submit" class="btn-action" style="background:#0984e3; width:100%;">
+                Process Group Photo
+            </button>
+        </form>
+
+        <br>
+        <a href="{% url 'student_list' %}" style="color:white; text-decoration:none;">&larr; Back to Dashboard</a>
+    </div>
+
+    <script>
+        function updateFileName(input) {
+            const fileName = input.files[0]?.name;
+            if (fileName) {
+                document.getElementById('file-name').textContent = "Selected: " + fileName;
+                document.querySelector('.upload-area').style.borderColor = '#4ecdc4';
+            }
+        }
+    </script>
+</body>
+
+</html>

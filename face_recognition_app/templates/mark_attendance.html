@@ -1,0 +1,42 @@
+{% load static %}
+<!DOCTYPE html>
+<html>
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Verify Identity</title>
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+
+<body>
+    <div class="container">
+        <h1>Verify <span>Identity</span></h1>
+
+        <p style="text-align:center; color: #fff; opacity: 0.8;">Enter your Roll Number to proceed.</p>
+
+        {% if messages %}
+        {% for message in messages %}
+        <div class="message {{ message.tags }}">
+            {{ message }}
+        </div>
+        {% endfor %}
+        {% endif %}
+
+        <form method="post">
+            {% csrf_token %}
+            <div class="form-group">
+                <label for="student_id">STUDENT ID</label>
+                <input type="text" id="student_id" name="student_id" placeholder="Enter your ID (e.g., STD-001)"
+                    required autocomplete="off">
+            </div>
+            <button type="submit">Prepare Camera</button>
+            <div style="margin-top: 20px;">
+                <a href="{% url 'index' %}"
+                    style="color: rgba(255,255,255,0.6); text-decoration: none; font-size: 0.9em;">Back to Home</a>
+            </div>
+        </form>
+    </div>
+</body>
+
+</html>

@@ -1,0 +1,247 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ student.name }} - Dashboard</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body {
+            background-color: #f8f9fa;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="container py-5">
+
+        {% if messages %}
+        {% for message in messages %}
+        <div class="alert alert-{{ message.tags }} alert-dismissible fade show mb-4" role="alert">
+            {{ message }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+        {% endfor %}
+        {% endif %}
+
+        <div class="row mb-4">
+            <!-- Student Profile Card -->
+            <div class="col-md-4">
+                <div class="card shadow-sm border-0 h-100">
+                    <div class="card-body text-center">
+                        {% if student.face_image %}
+                        <img src="{{ student.face_image.url }}" class="rounded-circle mb-3 shadow" width="120"
+                            height="120" style="object-fit: cover; border: 4px solid #fff;">
+                        {% else %}
+                        <div class="rounded-circle mb-3 bg-secondary d-flex align-items-center justify-content-center mx-auto text-white"
+                            style="width: 120px; height: 120px; font-size: 3rem;">
+                            <i class="fas fa-user"></i>
+                        </div>
+                        {% endif %}
+                        <h4 class="fw-bold mb-0">{{ student.name }}</h4>
+                        <p class="text-muted mb-3">Roll No: {{ student.student_id }}</p>
+
+                        <div class="d-grid gap-2">
+                            {% if is_admin_view %}
+                            <a href="{% url 'student_list' %}" class="btn btn-outline-secondary btn-sm">
+                                <i class="fas fa-arrow-left"></i> Back to Student List
+                            </a>
+                            {% else %}
+                            <a href="{% url 'student_logout' %}" class="btn btn-outline-danger btn-sm">
+                                <i class="fas fa-sign-out-alt"></i> Logout
+                            </a>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Stats Cards -->
+            <div class="col-md-8">
+                <div class="row g-3 mb-4">
+                    <div class="col-md-4">
+                        <div class="card bg-primary text-white h-100 border-0 shadow-sm">
+                            <div class="card-body">
+                                <h6 class="text-uppercase small opacity-75">Month Attendance</h6>
+                                <h2 class="display-6 fw-bold mb-0">{{ percentage }}%</h2>
+                                <div class="progress mt-2" style="height: 5px; background: rgba(255,255,255,0.3);">
+                                    <div class="progress-bar bg-white" style="width: {{ percentage }}%"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="card bg-success text-white h-100 border-0 shadow-sm">
+                            <div class="card-body">
+                                <h6 class="text-uppercase small opacity-75">Days Present</h6>
+                                <h2 class="display-6 fw-bold mb-0">{{ present_count }}</h2>
+                                <p class="mb-0 small opacity-75">Out of {{ total_working_days }} working days</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="card bg-light border-0 shadow-sm h-100">
+                            <div class="card-body">
+                                <h6 class="text-uppercase small text-muted">Current Status</h6>
+                                {% if percentage < 75 %} <h4 class="text-danger fw-bold mb-0">Low Attendance!</h4>
+                                    <p class="text-danger small mb-0">Please attend more classes.</p>
+                                    {% else %}
+                                    <h4 class="text-success fw-bold mb-0">Good Standing</h4>
+                                    <p class="text-success small mb-0">Keep it up!</p>
+                                    {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Calendar View -->
+                <div class="card shadow-sm border-0">
+                    <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
+                        <a href="?month={{ prev_month }}&year={{ prev_year }}" class="btn btn-sm btn-outline-primary">
+                            <i class="fas fa-chevron-left"></i>
+                        </a>
+
+                        <h5 class="mb-0 fw-bold">
+                            <i class="fas fa-calendar-alt text-primary me-2"></i> {{ month_name }}
+                        </h5>
+
+                        <a href="?month={{ next_month }}&year={{ next_year }}" class="btn btn-sm btn-outline-primary">
+                            <i class="fas fa-chevron-right"></i>
+                        </a>
+                    </div>
+                    <div class="card-body">
+                        <div class="d-flex flex-wrap gap-2 justify-content-start">
+                            {% for day in month_days %}
+                            <div class="text-center p-2 rounded border" {% if is_admin_view and not day.is_future %}
+                                onclick="toggleAttendance('{{ student.student_id }}', '{{ day.date|date:'Y-m-d' }}', this)"
+                                data-bs-toggle="tooltip" title="Click to Toggle Present/Absent" {% endif %}
+                                style="width: 45px; height: 50px; cursor: {% if is_admin_view and not day.is_future %}pointer{% else %}default{% endif %};
+                                        transition: transform 0.2s;
+                                        {% if day.is_future %}background-color: #f8f9fa; opacity: 0.5;
+                                        {% elif day.status == 'Present' %}background-color: #d1e7dd; border-color: #badbcc !important; color: #0f5132;
+                                        {% else %}background-color: #f8d7da; border-color: #f5c2c7 !important; color: #842029;{% endif %}" onmouseover="this.style.transform='scale(1.1)'"
+                                onmouseout="this.style.transform='scale(1)'">
+                                <small class="d-block fw-bold">{{ day.day }}</small>
+                                {% if not day.is_future %}
+                                <div class="status-icon">
+                                    {% if day.status == 'Present' %}
+                                    <i class="fas fa-check-circle small"></i>
+                                    {% else %}
+                                    <i class="fas fa-times-circle small"></i>
+                                    {% endif %}
+                                </div>
+                                {% endif %}
+                            </div>
+                            {% endfor %}
+                        </div>
+                        <div class="mt-3 small text-muted">
+                            <span class="me-3"><i class="fas fa-check-circle text-success"></i> Present</span>
+                            <span class="me-3"><i class="fas fa-times-circle text-danger"></i> Absent</span>
+                            <span><i class="fas fa-square text-secondary opacity-25"></i> Future Date</span>
+                        </div>
+                        {% if is_admin_view %}
+                        <div class="alert alert-info py-2 mt-3 mb-0 small">
+                            <i class="fas fa-mouse-pointer me-1"></i> <strong>Admin Mode:</strong> Click on any date to
+                            toggle status.
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Auth Modal -->
+    <div class="modal fade" id="authModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Confirm Attendance Change</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <p class="small text-muted mb-3">Please enter your Admin credentials to confirm this action.</p>
+                    <div class="mb-3">
+                        <label class="form-label">Username</label>
+                        <input type="text" id="adminUser" class="form-control" placeholder="Admin Username">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Password</label>
+                        <input type="password" id="adminPass" class="form-control" placeholder="Admin Password">
+                    </div>
+                    <input type="hidden" id="targetDate">
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="button" class="btn btn-primary" onclick="submitAttendanceChange()">Confirm
+                        Change</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentStudentId = '{{ student.student_id }}';
+        let authModal = null;
+
+        document.addEventListener('DOMContentLoaded', function () {
+            authModal = new bootstrap.Modal(document.getElementById('authModal'));
+        });
+
+        function toggleAttendance(studentId, dateStr, element) {
+            // Store context
+            document.getElementById('targetDate').value = dateStr;
+            // Clear previous inputs
+            document.getElementById('adminUser').value = '';
+            document.getElementById('adminPass').value = '';
+            // Open Modal
+            authModal.show();
+        }
+
+        function submitAttendanceChange() {
+            const dateStr = document.getElementById('targetDate').value;
+            const username = document.getElementById('adminUser').value;
+            const password = document.getElementById('adminPass').value;
+
+            if (!username || !password) {
+                alert("Please enter both username and password.");
+                return;
+            }
+
+            // Close modal to show we are working
+            authModal.hide();
+
+            fetch(`/attendance/toggle-date/${currentStudentId}/${dateStr}/`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': '{{ csrf_token }}'
+                },
+                body: JSON.stringify({
+                    username: username,
+                    password: password
+                })
+            })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        location.reload();
+                    } else {
+                        alert('Error: ' + data.error);
+                    }
+                })
+                .catch(error => {
+                    console.error('Error:', error);
+                    alert('Connection Error. Please try again.');
+                });
+        }
+    </script>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+
+</html>
