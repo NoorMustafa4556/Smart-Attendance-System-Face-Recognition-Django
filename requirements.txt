@@ -1,8 +1,8 @@
-asgiref==3.8.1
-click==8.1.8
+asgiref
+click
 cmake
-colorama==0.4.6
-Django
+colorama
+Django<6.0.0
 face-recognition
 face_recognition_models
 numpy
